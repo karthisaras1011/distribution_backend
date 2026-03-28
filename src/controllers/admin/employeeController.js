@@ -277,7 +277,7 @@ const insertEmployee = async (req, res) => {
   
   try {
     // Validate required fields
-    if (!employee_name || !designation || !city || !mobile_no || !password) {
+    if (!employee_name || !designation || !city || !mobile_no ) {
       return res.status(400).json({
         success: false,
         message: 'employee_name, designation, city, mobile_no, and password are required'
@@ -317,7 +317,7 @@ const insertEmployee = async (req, res) => {
       licence_no || null,
       status !== undefined ? status : 1, // Default to active status
       tracking_status || null,
-      encodedPassword
+      encodedPassword || null,
     ]);
 
     res.status(201).json({

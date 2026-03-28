@@ -9,7 +9,7 @@ const AddSales = async (req, res) => {
       return res.status(400).json({ success: false, message: "No sales data provided" });
     }
 
-    
+
     const queryStr = `
       INSERT INTO lrupdate_table
         (company_id, customer_id, invoice_no, invoice_date, invoice_value, created_employee)
@@ -45,6 +45,9 @@ const AddSales = async (req, res) => {
       console.log(values,'value');
       
       const [result] = await pool.query(queryStr, values);
+
+      console.log(result,'resu;lt');
+      
       totalInserted += result.affectedRows;
       if (!result.affectedRows) {
         NotInsertedData.push(sale.invoice_no)

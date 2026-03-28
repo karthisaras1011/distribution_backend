@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { authenticate, isEmployee } = require('../../middlewares/authMiddleware');
-const { getLrData, getLrCurrentPageExport, getLrExport, deleteLrUpdate, updateLrupdate, clubInvoiceLr, caseUpdate} = require('../../controllers/employee/lrupdateController');
+const { getLrData, getLrCurrentPageExport, getLrExport, deleteLrUpdate, updateLrupdate, clubInvoiceLr, caseUpdate, deleteClub} = require('../../controllers/employee/lrupdateController');
 
 // Get all companies (simplified without pagination)
 router.get('/getLrUpdateData', authenticate, isEmployee, getLrData);
@@ -17,5 +17,7 @@ router.put('/update-lrupdate-data', authenticate, isEmployee, updateLrupdate);
 router.put('/club', authenticate, isEmployee, clubInvoiceLr);
 
 router.put('/case/update', authenticate, isEmployee, caseUpdate);
+
+router.delete('/club/delete', authenticate, isEmployee, deleteClub);
 
 module.exports = router;

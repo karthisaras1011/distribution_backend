@@ -306,7 +306,7 @@ const updateReturns = async (req, res) => {
   const {
     return_id,
     box_checked,
-    checked_by,
+    checked_verified,
     claim_date,
     booking_date,
     claim_no,
@@ -334,9 +334,9 @@ const updateReturns = async (req, res) => {
       updateParams.push(box_checked);
     }
 
-    if (checked_by !== undefined) {
+    if (checked_verified !== undefined) {
       updateFields.push('checked_by = ?');
-      updateParams.push(checked_by);
+      updateParams.push(checked_verified);
     }
 
     if (claim_date !== undefined) {

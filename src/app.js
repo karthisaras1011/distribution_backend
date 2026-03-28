@@ -21,6 +21,7 @@ app.use(session({
 }));
 
 
+
 // Middleware
 app.use(cors({ 
   origin: ["http://localhost:5173","http://172.31.96.1:5173", "https://pbcmswpf-5173.inc1.devtunnels.ms","https://bvjt89hr-5173.inc1.devtunnels.ms"],
@@ -30,10 +31,10 @@ app.use(cors({
 app.use(express.json());
 app.use(cookieParser());
 app.use(morgan('dev'));
-
+app.use(express.urlencoded({ extended: true }));
 // Routes
 app.use('/', routes);
-
+app.use("/uploads", express.static("uploads"));
 // Error handling
 app.use((err, req, res, next) => {  
   console.error(err.stack);

@@ -549,16 +549,19 @@ const updateCover = async (req, res) => {
 
     // Add updated_date
     const finalUpdatedDate = updated_date || new Date().toISOString().split('T')[0];
-    updateFields.push('updated_date = ?');
+    updateFields.push('created_date = ?');
     updateParams.push(finalUpdatedDate);
 
     // Add cover_id for WHERE clause
     updateParams.push(cover_id);
 
+
+    
     // Execute update
     const updateQuery = `UPDATE cover_table SET ${updateFields.join(', ')} WHERE cover_id = ?`;
     const [updateResult] = await pool.execute(updateQuery, updateParams);
 
+    console.log("Query: ",updateResult);
     res.status(200).json({
       success: true,
       message: "Cover updated successfully",

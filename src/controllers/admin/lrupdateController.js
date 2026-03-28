@@ -284,6 +284,9 @@ const getLrCurrentPageExport = async (req, res) => {
       ORDER BY STR_TO_DATE(l.invoice_date, '%Y-%m-%d') DESC, l.invoice_no DESC
       LIMIT ? OFFSET ?
     `;
+//     console.log("I KISS YOU: ",dataQuery);
+    
+// console.log("I LOVE YOU : ",queryParams);
 
     const [dataResult] = await pool.query(dataQuery, [...queryParams, finalLimit, offset]);
     const data = dataResult;

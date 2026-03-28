@@ -1,141 +1,148 @@
 const pool = require('../../config/db');
 
-// Get all vehicles with pagination and date filters
 const getVehicles = async (req, res) => {
-  console.log("Fetching vehicles with filters");
-  
   try {
-    // Extract query parameters
     const {
       page = 1,
-      limit = 10,
+      limit = 50,
       startDate,
       endDate,
       vehicleNo,
       driverName
     } = req.query;
 
-    // Calculate pagination offset
     const offset = (page - 1) * limit;
 
-    // Build WHERE conditions dynamically
-    let whereConditions = [];
-    let queryParams = [];
+    // 🔹 Filters
+    let where = ['vt.delete_status = 1'];
+    let params = [];
 
-    // Date range filter
     if (startDate && endDate) {
-      whereConditions.push('v.picked_date BETWEEN ? AND ?');
-      queryParams.push(startDate, endDate);
+      where.push('vt.picked_date BETWEEN ? AND ?');
+      params.push(`${startDate} 00:00:00`, `${endDate} 23:59:59`);
     } else if (startDate) {
-      whereConditions.push('v.picked_date >= ?');
-      queryParams.push(startDate);
+      where.push('vt.picked_date >= ?');
+      params.push(`${startDate} 00:00:00`);
     } else if (endDate) {
-      whereConditions.push('v.picked_date <= ?');
-      queryParams.push(endDate);
+      where.push('vt.picked_date <= ?');
+      params.push(`${endDate} 23:59:59`);
     }
 
-    // Vehicle number filter
     if (vehicleNo) {
-      whereConditions.push('v.vehicle_no LIKE ?');
-      queryParams.push(`%${vehicleNo}%`);
+      where.push('vt.vehicle_no LIKE ?');
+      params.push(`%${vehicleNo}%`);
     }
 
-    // Driver name filter
     if (driverName) {
-      whereConditions.push('v.driver_name LIKE ?');
-      queryParams.push(`%${driverName}%`);
+      where.push('vt.driver_name LIKE ?');
+      params.push(`%${driverName}%`);
     }
 
-    // Build WHERE clause
-    const whereClause = whereConditions.length > 0 
-      ? `WHERE ${whereConditions.join(' AND ')}`
-      : '';
+    const whereClause = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
-    // Main query with filters
+    // ✅ FIX: Derived table instead of IN
     const dataQuery = `
-      SELECT
-        v.picked_date AS created_date,
-        v.vehicle_no,
-        v.driver_name,
-        JSON_ARRAYAGG(
-          JSON_OBJECT(
-            'sales_id', lr.sales_id,
-            'invoice_no', lr.invoice_no,
-            'cases', lr.no_of_boxes,
-            'customer', cu.customer_name,
-            'company', c.company_name,
-            'delivery_person', lr.delivery_person_id
-          )
-        ) AS lr_details
-      FROM u523842623_distribution_d.vehicle_tables v
-      LEFT JOIN u523842623_distribution_d.lrupdate_table lr 
-        ON v.sales_id = lr.sales_id
-      LEFT JOIN u523842623_distribution_d.customer_table cu
-        ON lr.customer_id = cu.customer_id
-        LEFT JOIN u523842623_distribution_d.company_table c
-        ON lr.company_id = c.company_id
-      ${whereClause}
-      GROUP BY
-        v.picked_date,
-        v.vehicle_no,
-        v.driver_name
-      ORDER BY v.id DESC
-      LIMIT ? OFFSET ?
-    `;
+     SELECT 
+        l.sales_id,
+        c.customer_name,
+        c.customer_id,
+        ct.company_name,
+        ct.company_id,
+        l.invoice_no,
+        l.invoice_date,
+        l.no_of_boxes,
+        l.clubed_box_no,
+        l.reference_no,
+        l.clubbed_from,
+        l.out_time,
+        l.Conduit,
+        l.Cables,
+        l.Others,
+        l.Stabilizer,
+        l.Water_heater,
 
-    // Count query for pagination info
-    const countQuery = `
-      SELECT COUNT(*) as totalCount
+        vt.trip_id,
+        vt.trip_count,
+        vt.distance,
+        vt.picked_date,
+        vt.vehicle_no,
+        vt.driver_name,
+        vt.mobile_no AS driver_mobile,
+        vt.delivery_person_id,
+        vt.trip_st_time,
+        vt.trip_end_time,
+        vt.status AS trip_status,
+        r.route_name,
+        
+        -- Get delivery person names from employee table
+        (
+          SELECT GROUP_CONCAT(DISTINCT e.employee_name ORDER BY e.employee_name SEPARATOR ', ')
+          FROM employee e
+          WHERE FIND_IN_SET(e.mobile_no, vt.delivery_person_id)
+            AND e.designation = 'Delivery Person'
+            AND e.status = 1
+        ) AS delivery_person_names
+
       FROM (
-        SELECT 
-          v.id
-        FROM u523842623_distribution_d.vehicle_tables v
+        SELECT DISTINCT vt.trip_id
+        FROM vehicle_tables vt
         ${whereClause}
-        GROUP BY
-          v.picked_date,
-          v.vehicle_no,
-          v.driver_name,
-          v.id
-      ) AS grouped_vehicles
+        ORDER BY vt.picked_date DESC
+        LIMIT ? OFFSET ?
+      ) AS trips
+
+      INNER JOIN vehicle_tables vt
+        ON vt.trip_id = trips.trip_id
+
+      LEFT JOIN lrupdate_table l
+        ON vt.trip_id = l.trip_id
+        AND vt.trip_count = l.trip_count
+
+      LEFT JOIN customer_table c
+        ON l.customer_id = c.customer_id
+
+      LEFT JOIN company_table ct
+        ON ct.company_id = l.company_id
+
+      LEFT JOIN routing_table r
+        ON c.routing_id = r.routing_id
+
+      ORDER BY vt.picked_date DESC, vt.trip_id DESC;
     `;
 
-    // Add pagination parameters to query params
-    const dataQueryParams = [...queryParams, parseInt(limit), parseInt(offset)];
+    const dataParams = [...params, parseInt(limit), parseInt(offset)];
 
-    // Execute both queries in parallel
-    const [rows, [countResult]] = await Promise.all([
-      pool.execute(dataQuery, dataQueryParams),
-      pool.execute(countQuery, queryParams)
-    ]);
+    // ✅ COUNT
+    const countQuery = `
+      SELECT COUNT(DISTINCT vt.trip_id) AS totalCount
+      FROM vehicle_tables vt
+      ${whereClause};
+    `;
 
-    const totalCount = countResult.totalCount;
+    const countParams = [...params];
+
+    const [rows] = await pool.execute(dataQuery, dataParams);
+    const [countResult] = await pool.execute(countQuery, countParams);
+
+    const totalCount = countResult[0]?.totalCount || 0;
     const totalPages = Math.ceil(totalCount / limit);
-    const currentPage = parseInt(page);
 
     res.json({
       success: true,
-      vehicles: rows[0],
+      vehicles: rows,
       pagination: {
-        currentPage,
+        currentPage: parseInt(page),
         totalPages,
-        totalCount,
-        hasNext: currentPage < totalPages,
-        hasPrev: currentPage > 1,
+        totalRecords: totalCount,
         limit: parseInt(limit)
-      },
-      filters: {
-        startDate,
-        endDate,
-        vehicleNo,
-        driverName
       }
     });
 
   } catch (error) {
-    console.error('Error fetching vehicles:', error);
+    console.error("Error fetching vehicles:", error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
+      message: "Internal server error",
       error: error.message
     });
   }

@@ -466,7 +466,7 @@ const getCustomers = async (req, res) => {
     // Validate and sanitize sort parameters
     const validSortColumns = [
       'customer_id', 'customer_name', 'customer_email',
-      'customer_city', 'purchase_product_type'
+      'customer_city', 'purchase_product_type','no_of_data'
     ];
     const safeSortBy = validSortColumns.includes(sortBy) ? sortBy : 'customer_id';
     const safeOrder = sortOrder.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
@@ -509,6 +509,8 @@ const getCustomers = async (req, res) => {
 };
 
 const updateCustomer = async (req, res) => {
+  console.log("na varen",req);
+  
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({

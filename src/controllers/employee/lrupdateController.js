@@ -568,6 +568,173 @@ const deleteLrUpdate = async (req, res) => {
 };
 
 // Update LR Update record
+// const updateLrupdate = async (req, res) => {
+//   try {
+//     const { id, _raw, ...newData } = req.body;
+//     console.log("UpdateData:", req.body);
+
+//     if ((!id && !_raw?.Sno && !_raw?.no_of_data) || !_raw) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "ID or valid raw data (with no_of_data) is required for update"
+//       });
+//     }
+
+//     // ✅ Get proper record identifier
+//     const recordId = _raw.no_of_data || _raw.Sno || id;
+
+//     // Field mapping between frontend and DB 
+//     const fieldMapping = {
+//       courierNo: 'courier_no',
+//       transportName: 'transport_name',
+//       companyId: 'company_id',
+//       regularBoxes: 'no_of_boxes',
+//       clubedBoxes: 'clubed_box_no',
+//       caseSplitUp: 'clubbed_from',
+//       weight: 'weight',
+//       invoiceNo: 'invoice_no',
+//       invoiceDate: 'invoice_date',
+//       invoiceValue: 'invoice_value',
+//       lrNo: 'lr_no',
+//       lrDate: 'lr_date',
+//       chequeNo: 'cheque_no',
+//       chequeDate: 'cheque_date',
+//       comments: 'comment',
+//       ewayBillNo: 'eway_bill_no',
+//       status: 'status',
+//       vehicleNo: 'vehicle_no',
+//       warehouseId: 'warehouse_id',
+//       agentId: 'agent_id',
+//       chqReceivedTime: 'chq_received_time',
+//       deliveredTime: 'delivered_time',
+//       deliveryPersonId: 'delivery_person_id',
+//       driverId: 'driver_id',
+//       outTime: 'out_time',
+//       packedTime: 'packed_time',
+//       remark: 'remark',
+//     };
+
+
+//     const rawToFrontendMapping = {
+//       'Courier no': 'courierNo',
+//       'Transport Name': 'transportName',
+//       'companyId': 'companyId',
+//       'Regular boxes': 'regularBoxes',
+//       'Clubed Boxes': 'clubedBoxes',
+//       'Case Split-up': 'caseSplitUp',
+//       'Weight': 'weight',
+//       'Invoice no': 'invoiceNo',
+//       'Invoice date': 'invoiceDate',
+//       'Invoice value': 'invoiceValue',
+//       'Lr no': 'lrNo',
+//       'Lr date': 'lrDate',
+//       'Cheque no': 'chequeNo',
+//       'Cheque date': 'chequeDate',
+//       'Comments': 'comments',
+//       'Eway Bill': 'ewayBillNo',
+      
+//     };
+//     const updateFields = [];
+//     const updateValues = [];
+
+//     // Compare and collect changed fields
+//     Object.keys(fieldMapping).forEach(frontendField => {
+//       const dbField = fieldMapping[frontendField];
+//       const newValue = newData[frontendField];
+
+//       let oldValue;
+//       for (const [rawField, mappedField] of Object.entries(rawToFrontendMapping)) {
+//         console.log(rawField,':',mappedField);
+        
+//         if (mappedField === frontendField && _raw[rawField] !== undefined) {
+//           oldValue = _raw[rawField];
+//           break;
+//         }
+//       }
+
+//       if (oldValue === undefined) {
+//         oldValue = _raw[frontendField] || _raw[dbField];
+//       }
+
+//       if (frontendField === 'regularBoxes' && oldValue === undefined) {
+//         oldValue = _raw['Regular boxes'] || _raw['no_of_boxes'];
+//       }
+//       if (frontendField === 'clubedBoxes' && oldValue === undefined) {
+//         oldValue = _raw['Clubed Boxes'] || _raw['clubed_box_no'];
+//       }
+//       if(frontendField === 'caseSplitUp'){
+//         console.log("OLd Check: ",frontendField);
+//         console.log("First comes: ",oldValue);
+//         oldValue = _raw['Case Split-up'] || _raw['clubbed_from'];
+//         console.log(oldValue);
+        
+        
+//       }
+
+//       if (frontendField === 'caseSplitUp' && oldValue === undefined) {
+//         oldValue = _raw['Case Split-up'] || _raw['clubbed_from'];
+        
+        
+//       }
+
+//       const newValueStr = newValue != null ? String(newValue) : '';
+//       const oldValueStr = oldValue != null ? String(oldValue) : '';
+
+//       if (newValueStr !== oldValueStr) {
+//         updateFields.push(`${dbField} = ?`);
+//         updateValues.push(newValue);
+//         console.log(`Field changed: ${frontendField} (DB: ${dbField})`);
+//         console.log(`Old: ${oldValueStr}, New: ${newValueStr}`);
+//       }
+//     });
+
+//     if (updateFields.length === 0) {
+//       return res.json({
+//         success: true,
+//         message: "No changes detected",
+//         changedFields: []
+//       });
+//     }
+
+//     // ✅ Add updated_date and WHERE condition using correct id
+//     updateFields.push('updated_date = CURRENT_TIMESTAMP');
+//     updateValues.push(recordId);
+
+//     const updateQuery = `
+//       UPDATE lrupdate_table
+//       SET ${updateFields.join(', ')}
+//       WHERE no_of_data = ?
+//     `;
+
+//     console.log("Update Query:", updateQuery);
+//     console.log("Update Values:", updateValues);
+
+//     const [result] = await pool.query(updateQuery, updateValues);
+
+//     if (result.affectedRows === 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Record not found or no changes made"
+//       });
+//     }
+
+//     res.json({
+//       success: true,
+//       message: "Record updated successfully",
+//       changedFields: updateFields,
+//       affectedRows: result.affectedRows
+//     });
+
+//   } catch (error) {
+//     console.error("Error Update:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error"
+//     });
+//   }
+// };
+
+// Update LR Update record
 const updateLrupdate = async (req, res) => {
   try {
     const { id, _raw, ...newData } = req.body;
@@ -583,14 +750,16 @@ const updateLrupdate = async (req, res) => {
     // ✅ Get proper record identifier
     const recordId = _raw.no_of_data || _raw.Sno || id;
 
-    // Field mapping between frontend and DB
+    // Field mapping between frontend and DB 
     const fieldMapping = {
       courierNo: 'courier_no',
       transportName: 'transport_name',
       companyId: 'company_id',
       regularBoxes: 'no_of_boxes',
       clubedBoxes: 'clubed_box_no',
+      // Map both caseSplitUp and invoiceNumbers to clubbed_from
       caseSplitUp: 'clubbed_from',
+      invoiceNumbers: 'clubbed_from',
       weight: 'weight',
       invoiceNo: 'invoice_no',
       invoiceDate: 'invoice_date',
@@ -611,7 +780,7 @@ const updateLrupdate = async (req, res) => {
       driverId: 'driver_id',
       outTime: 'out_time',
       packedTime: 'packed_time',
-      remark: 'remark'
+      remark: 'remark',
     };
 
     const rawToFrontendMapping = {
@@ -630,18 +799,72 @@ const updateLrupdate = async (req, res) => {
       'Cheque no': 'chequeNo',
       'Cheque date': 'chequeDate',
       'Comments': 'comments',
-      'Eway Bill': 'ewayBillNo'
+      'Eway Bill': 'ewayBillNo',
     };
-
+    
     const updateFields = [];
     const updateValues = [];
+
+    // Track which fields we've already processed to avoid duplicates
+    const processedFields = new Set();
 
     // Compare and collect changed fields
     Object.keys(fieldMapping).forEach(frontendField => {
       const dbField = fieldMapping[frontendField];
+      
+      // Skip if we've already processed this database field
+      if (processedFields.has(dbField)) {
+        return;
+      }
+      
       const newValue = newData[frontendField];
 
       let oldValue;
+
+      // Special handling for clubbed_from (which can come from caseSplitUp or invoiceNumbers)
+      if (dbField === 'clubbed_from') {
+        // Get the value from invoiceNumbers if available, otherwise from caseSplitUp
+        const valueToUse = newData.invoiceNumbers !== undefined 
+          ? newData.invoiceNumbers 
+          : newData.caseSplitUp;
+        
+        // Parse the old value from _raw
+        try {
+          if (typeof _raw.clubbed_from === 'string') {
+            oldValue = JSON.parse(_raw.clubbed_from);
+          } else {
+            oldValue = _raw.clubbed_from || [];
+          }
+          
+          // Ensure it's an array
+          if (!Array.isArray(oldValue)) {
+            oldValue = oldValue ? [oldValue] : [];
+          }
+        } catch (e) {
+          oldValue = [];
+        }
+
+        // Ensure newValue is an array
+        const newArray = Array.isArray(valueToUse) ? valueToUse : 
+                        (valueToUse ? [valueToUse] : []);
+        
+        // Compare arrays
+        const sortedNew = [...newArray].sort();
+        const sortedOld = [...oldValue].sort();
+        
+        if (JSON.stringify(sortedNew) !== JSON.stringify(sortedOld)) {
+          updateFields.push(`${dbField} = ?`);
+          // Store as JSON string in database
+          updateValues.push(JSON.stringify(newArray));
+          console.log(`Field changed: clubbed_from (from ${frontendField})`);
+          console.log(`Old:`, oldValue, `New:`, newArray);
+        }
+        
+        processedFields.add(dbField);
+        return;
+      }
+
+      // For other fields, use the existing logic
       for (const [rawField, mappedField] of Object.entries(rawToFrontendMapping)) {
         if (mappedField === frontendField && _raw[rawField] !== undefined) {
           oldValue = _raw[rawField];
@@ -659,9 +882,6 @@ const updateLrupdate = async (req, res) => {
       if (frontendField === 'clubedBoxes' && oldValue === undefined) {
         oldValue = _raw['Clubed Boxes'] || _raw['clubed_box_no'];
       }
-      if (frontendField === 'caseSplitUp' && oldValue === undefined) {
-        oldValue = _raw['Case Split-up'] || _raw['clubbed_from'];
-      }
 
       const newValueStr = newValue != null ? String(newValue) : '';
       const oldValueStr = oldValue != null ? String(oldValue) : '';
@@ -672,6 +892,8 @@ const updateLrupdate = async (req, res) => {
         console.log(`Field changed: ${frontendField} (DB: ${dbField})`);
         console.log(`Old: ${oldValueStr}, New: ${newValueStr}`);
       }
+      
+      processedFields.add(dbField);
     });
 
     if (updateFields.length === 0) {
@@ -919,6 +1141,88 @@ const caseUpdate = async (req, res) => {
   }
 };
 
+const deleteClub = async (req, res) => {
+  try {
+    const { reference_no } = req.body;
+    
+    console.log("Delete Club Request - Reference No:", reference_no);
+
+    if (!reference_no) {
+      return res.status(400).json({
+        success: false,
+        message: "Reference number is required"
+      });
+    }
+
+    // Start a transaction to ensure data consistency
+    const connection = await pool.getConnection();
+    await connection.beginTransaction();
+
+    try {
+      // First, get all records with this reference number
+      const selectQuery = `
+        SELECT sales_id, clubbed_from, clubed_box_no 
+        FROM lrupdate_table 
+        WHERE reference_no = ?
+      `;
+      
+      const [records] = await connection.query(selectQuery, [reference_no]);
+
+      if (records.length === 0) {
+        await connection.rollback();
+        connection.release();
+        return res.status(404).json({
+          success: false,
+          message: "No records found with the provided reference number"
+        });
+      }
+
+      console.log(`Found ${records.length} records to unclub`);
+
+      // Update all records with this reference number - set club fields to NULL
+      const updateQuery = `
+        UPDATE lrupdate_table 
+        SET 
+          clubed_box_no = NULL,
+          reference_no = NULL,
+          clubbed_from = NULL,
+          updated_date = CURRENT_TIMESTAMP
+        WHERE reference_no = ?
+      `;
+
+      const [updateResult] = await connection.query(updateQuery, [reference_no]);
+
+      // Commit the transaction
+      await connection.commit();
+      connection.release();
+
+      res.json({
+        success: true,
+        message: "Club deleted successfully",
+        data: {
+          reference_no,
+          affected_rows: updateResult.affectedRows,
+          unclubbed_records: records.length
+        }
+      });
+
+    } catch (error) {
+      // Rollback in case of error
+      await connection.rollback();
+      connection.release();
+      throw error;
+    }
+
+  } catch (error) {
+    console.error("Error deleting club:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message
+    });
+  }
+};
+
 module.exports = {
   getLrData,
   getLrCurrentPageExport,
@@ -928,5 +1232,6 @@ module.exports = {
   deleteLrUpdate,
   updateLrupdate,
   clubInvoiceLr,
-  caseUpdate
+  caseUpdate,
+  deleteClub
 };
